@@ -1,0 +1,211 @@
+@import "tailwindcss";
+
+@theme {
+  --color-*: initial;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+  --color-white: #ffffff;
+  --color-beige: #fff1db;
+  --color-cream: #fffaf2;
+  --color-mint: #dcebc8;
+  --color-leaf: #559b58;
+  --color-orange: #ff9340;
+  --color-pine: #354b36;
+  /* Оттенки той же палитры: мелкий зелёный текст и мягкий оранжевый фон */
+  --color-moss: #3b713f;
+  --color-peach: #ffd9b3;
+  --color-ink: #26382a;
+
+  --font-sans: var(--font-nunito), "Trebuchet MS", sans-serif;
+  --font-display: var(--font-shantell), var(--font-nunito), "Trebuchet MS", sans-serif;
+
+  --breakpoint-xs: 23rem;
+  --breakpoint-nav: 73rem;
+}
+
+/* md/lg — «картинные» композиции. В версии для слабовидящих они отключены:
+   крупному тексту нужна простая одноколоночная раскладка. */
+@custom-variant md {
+  @media (min-width: 48rem) {
+    :where(html:not([data-a11y])) & { @slot; }
+  }
+}
+@custom-variant lg {
+  @media (min-width: 64rem) {
+    :where(html:not([data-a11y])) & { @slot; }
+  }
+}
+
+:root {
+  color-scheme: only light;
+  --header-h: 3.75rem;
+}
+
+html {
+  background: var(--color-beige);
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+/* Десктоп: единица rem следует за окном, поэтому секции собраны под высоту экрана */
+@media (min-width: 64rem) {
+  html {
+    font-size: clamp(87.5%, min(1.11vw, 1.98vh), 137.5%);
+  }
+  :root {
+    --header-h: 4.25rem;
+  }
+}
+
+body {
+  margin: 0;
+  background: var(--color-beige);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  overflow-wrap: break-word;
+}
+
+h1, h2, h3 {
+  font-family: var(--font-display);
+  line-height: 1.14;
+  text-wrap: balance;
+}
+p { text-wrap: pretty; }
+
+section[id] { scroll-margin-top: var(--header-h); }
+
+button, a, summary { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+button:not(:disabled), summary { cursor: pointer; }
+
+:focus-visible {
+  outline: 3px solid var(--color-pine);
+  outline-offset: 3px;
+  border-radius: 0.75rem;
+}
+
+/* Пока не применён сохранённый русский — не показываем казахскую версию */
+html[data-lang-pending] body { visibility: hidden; animation: lang-ready 0s 2.5s forwards; }
+@keyframes lang-ready { to { visibility: visible; } }
+
+html:has(dialog[open]) { overflow: hidden; }
+
+/* ---------- Формы ---------- */
+@layer components {
+  .section {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 2.75rem 0 3.5rem;
+  }
+  .wrap { position: relative; width: 100%; max-width: 78rem; margin-inline: auto; padding-inline: 1.125rem; }
+  @media (min-width: 48rem) { .wrap { padding-inline: 2rem; } }
+  @media (min-width: 64rem) {
+    .section { min-height: calc(100svh - var(--header-h)); padding: 1.75rem 0 3rem; }
+  }
+
+  .title { font-weight: 800; font-size: clamp(1.9rem, 7.6vw, 2.5rem); color: var(--color-pine); }
+  @media (min-width: 64rem) { .title { font-size: 3rem; } }
+
+  /* Кнопки: мягкая «галька» с неровными углами */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 0.6rem;
+    min-height: 3rem; padding: 0.6rem 1.1rem;
+    font-weight: 800; line-height: 1.15; text-align: center;
+    border-radius: 2.1rem 1.5rem 2.3rem 1.3rem / 1.6rem 2.2rem 1.4rem 2rem;
+    transition: transform 180ms ease, border-radius 220ms ease, background-color 180ms ease;
+  }
+  @media (min-width: 40rem) { .btn { padding-inline: 1.45rem; } }
+  .btn:hover { transform: translateY(-2px); border-radius: 1.4rem 2.2rem 1.4rem 2.2rem / 2.1rem 1.5rem 2rem 1.5rem; }
+  .btn:active { transform: translateY(1px); }
+  .btn-orange { background: var(--color-orange); color: var(--color-ink); }
+  .btn-orange:hover { background: #ffa45e; }
+  .btn-pine { background: var(--color-pine); color: var(--color-cream); }
+  .btn-pine:hover { background: var(--color-moss); }
+  .btn-line { background: var(--color-cream); color: var(--color-ink); box-shadow: inset 0 0 0 2px var(--color-pine); }
+  .btn-line:hover { background: var(--color-mint); }
+  .btn-sm { min-height: 2.75rem; padding: 0.45rem 1.15rem; font-size: 0.95rem; }
+}
+
+/* ---------- Движение декора ---------- */
+@keyframes sway { from { transform: rotate(-4deg); } to { transform: rotate(5deg); } }
+@keyframes drift { from { transform: translateX(-0.5rem); } to { transform: translateX(0.75rem); } }
+@keyframes hop {
+  0%, 62%, 100% { transform: translateY(0) scale(1, 1); }
+  68% { transform: translateY(0) scale(1.03, 0.95); }
+  80% { transform: translateY(-1.1rem) scale(0.98, 1.03); }
+  92% { transform: translateY(0) scale(1.02, 0.97); }
+}
+.sway { animation: sway 4.5s ease-in-out infinite alternate; transform-origin: 50% 90%; }
+.drift { animation: drift 7s ease-in-out infinite alternate; }
+.hop { animation: hop 4.2s ease-in-out infinite; transform-origin: 50% 100%; }
+
+/* ---------- Диалоги ---------- */
+dialog { color: inherit; }
+dialog::backdrop { background: rgb(38 56 42 / 0.6); }
+dialog[open] { animation: pop 220ms ease-out; }
+@keyframes pop { from { opacity: 0; transform: translateY(1rem) scale(0.97); } }
+
+.no-bar { scrollbar-width: none; }
+.no-bar::-webkit-scrollbar { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  [data-reveal] { opacity: 1 !important; transform: none !important; }
+  *, *::before, *::after { animation: none !important; transition-duration: 0.01ms !important; }
+}
+
+/* ---------- Версия для слабовидящих ---------- */
+html[data-a11y] { font-size: 112.5%; line-height: 1.6; --header-h: 4rem; }
+html[data-size="1"] { font-size: 125%; }
+html[data-size="2"] { font-size: 140%; }
+@media (min-width: 48rem) {
+  html[data-size="1"] { font-size: 131.25%; }
+  html[data-size="2"] { font-size: 156.25%; }
+}
+html[data-a11y] body { letter-spacing: 0.01em; }
+html[data-a11y] .section { min-height: 0; padding: 2.25rem 0; }
+html[data-a11y] .wrap { max-width: 46rem; }
+html[data-a11y] header .wrap { max-width: none; }
+html[data-a11y] .a11y-stack { grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr)); }
+html[data-a11y] .a11y-stack > * { grid-column: auto; }
+html[data-a11y] #about li > div { margin-inline: 0; overflow-wrap: anywhere; }
+html[data-a11y] .hero-stage { height: auto; max-width: none; }
+html[data-a11y] .hero-joey { position: static; margin: 0 auto 1rem; height: 9rem; }
+html[data-a11y] .hero-facts { display: grid; gap: 0.75rem; grid-template-columns: repeat(auto-fit, minmax(6.6rem, 1fr)); }
+html[data-a11y] .hero-facts > li { position: relative; inset: auto; width: auto; height: auto; min-height: 5rem; padding: 0.75rem 0.5rem; }
+/* Фигурный фон под крупным текстом заменяем простой рамкой */
+html[data-a11y] .shape { background: currentColor; border-radius: 1.25rem; }
+html[data-a11y] .shape path { display: none; }
+html[data-a11y] .outline-hc.absolute { border-radius: 1.25rem; }
+html[data-a11y] #hero-title > span:first-child { font-size: min(3.6rem, 10.6vw); }
+@media (max-width: 39.99rem) {
+  html[data-a11y] .brand-text { display: none; }
+}
+
+html[data-contrast] {
+  --color-beige: #ffffff;
+  --color-cream: #ffffff;
+  --color-mint: #ffffff;
+  --color-peach: #ffffff;
+  --color-leaf: #14532d;
+  --color-moss: #0f3d22;
+  --color-pine: #000000;
+  --color-ink: #000000;
+  --color-orange: #ffd84d;
+}
+/* Формы теряют заливку, поэтому получают чёткий контур */
+html[data-contrast] .shape { border: 2px solid #000; }
+html[data-contrast] .outline-hc { box-shadow: inset 0 0 0 2px #000; }
+html[data-contrast] .edge { display: none; }
+html[data-contrast] .section { border-top: 2px solid #000; }
+html[data-noimg] .decor { display: none !important; }
+html[data-nomotion] { scroll-behavior: auto; }
+html[data-nomotion] [data-reveal] { opacity: 1 !important; transform: none !important; }
+html[data-nomotion] *, html[data-nomotion] *::before, html[data-nomotion] *::after {
+  animation: none !important;
+  transition-duration: 0.01ms !important;
+}
